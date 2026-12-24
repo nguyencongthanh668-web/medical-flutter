@@ -49,6 +49,8 @@ class Auth {
           birthday: data.data.birthday.toString(),
           gender: data.data.gender.toString(),
           profilePhotoUrl: data.data.profilePhotoUrl,
+          role: data.data.role,
+          departmentId: data.data.departmentId == 0 ? null : data.data.departmentId,
         );
 
         return 'Success';

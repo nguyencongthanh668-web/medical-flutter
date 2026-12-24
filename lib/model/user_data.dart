@@ -58,6 +58,7 @@ class UserData {
   final DateTime? createdAt;
   final DateTime? updatedAt;
   final String profilePhotoUrl;
+  final String role;
 
   UserData({
     required this.id,
@@ -76,6 +77,7 @@ class UserData {
     this.createdAt,
     this.updatedAt,
     required this.profilePhotoUrl,
+    this.role = '',
   });
 
   factory UserData.fromJson(Map<String, dynamic> json) {
@@ -85,7 +87,7 @@ class UserData {
       email: json['email'] ?? '',
       emailVerifiedAt: json['email_verified_at'],
       currentTeamId: json['current_team_id'],
-      displayName: json['displayname'] ?? '',
+      displayName: json['displayname'] ?? json['displayName'] ?? '',
       image: json['image'],
       address: json['address'],
       birthday: json['birthday'],
@@ -99,7 +101,8 @@ class UserData {
       updatedAt: json['updated_at'] != null
           ? DateTime.tryParse(json['updated_at'])
           : null,
-      profilePhotoUrl: json['profile_photo_url'] ?? '',
+      profilePhotoUrl: json['profile_photo_url'] ?? json['profilePhotoUrl'] ?? '',
+      role: json['role'] ?? '',
     );
   }
 
@@ -121,6 +124,7 @@ class UserData {
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
       'profile_photo_url': profilePhotoUrl,
+      'role': role,
     };
   }
 }

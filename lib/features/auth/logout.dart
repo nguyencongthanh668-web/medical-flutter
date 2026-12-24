@@ -1,20 +1,19 @@
+import 'package:hive_flutter/hive_flutter.dart';
 import 'package:medical_device_tracking/di/di.dart';
 import 'package:medical_device_tracking/network/dio_config/dio_config.dart';
 import 'package:medical_device_tracking/network/url/app_url.dart';
 
 class Logout {
+  /// Gọi API đăng xuất rồi xóa token, vai trò và thông tin người dùng đã lưu.
+  /// Dữ liệu cục bộ luôn được xóa kể cả khi mất mạng, để tài khoản sau không dùng nhầm quyền.
   static Future<String> logout() async {
-    final logoutEndPoint = EndPoints.logoutEndPoint;
     final dio = getIt<DioConfig>().dio;
-
-    final response = await dio.post(logoutEndPoint);
-
-    if (response.statusCode == 200) {
-      return 'Logout Success';
+    try {
+      await dio.post(EndPoints.logoutEndPoint);
+    } catch (_) {
+      // JWT không lưu trạng thái ở máy chủ; bỏ qua lỗi mạng khi đăng xuất.
     }
-
-    else {
-      return 'Logout Failure';
-    }
+    await Hive.box('authBox').clear();
+    return 'Logout Success';
   }
 }

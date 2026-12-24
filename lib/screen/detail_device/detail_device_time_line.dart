@@ -1,60 +1,58 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:medical_device_tracking/cubit/detail_device/detail_device_cubit.dart';
-import 'package:medical_device_tracking/cubit/detail_device/detail_device_state.dart';
-import 'package:medical_device_tracking/extension/extension_on_buildcontext.dart';
-import 'package:medical_device_tracking/utils/app_colors.dart';
 import 'package:intl/intl.dart';
+import 'package:medical_device_tracking/cubit/history/history_cubit.dart';
+import 'package:medical_device_tracking/cubit/history/history_state.dart';
+import 'package:medical_device_tracking/extension/extension_on_buildcontext.dart';
+import 'package:medical_device_tracking/model/equipment_history.dart';
+import 'package:medical_device_tracking/utils/app_colors.dart';
 
+/// Timeline "lịch sử khám bệnh" của thiết bị (FR-05): số lần hỏng, chi phí và từng sự kiện.
 class DetailDeviceTimeline extends StatelessWidget {
   const DetailDeviceTimeline({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<DetailDeviceCubit, DetailDeviceState>(
+    return BlocBuilder<HistoryCubit, HistoryState>(
       builder: (context, state) {
-        final listDate = [];
-        listDate.add(state.deviceInfo?.lastMaintenance );
-        listDate.add(state.deviceInfo?.nextMaintenance );
+        Widget body;
+        if (state.status == HistoryStatus.loading || state.status == HistoryStatus.initial) {
+          body = const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()));
+        } else if (state.status == HistoryStatus.failure) {
+          body = Padding(
+            padding: const EdgeInsets.all(16),
+            child: Text(state.message ?? 'Không tải được lịch sử', style: const TextStyle(color: Colors.red)),
+          );
+        } else {
+          final history = state.history!;
+          body = Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _SummaryRow(summary: history.summary),
+              if (history.events.isEmpty)
+                const Padding(padding: EdgeInsets.all(16), child: Text('Chưa có sự kiện nào'))
+              else
+                ...history.events.map((e) => TimeWidget(event: e)),
+            ],
+          );
+        }
 
         return SliverToBoxAdapter(
           child: Container(
-            height: context.base * 0.70,
             margin: context.pxy(0.04, 0.03),
-            decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: context.radiusMD
-            ),
+            padding: const EdgeInsets.only(bottom: 12),
+            decoration: BoxDecoration(color: Colors.white, borderRadius: context.radiusMD),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  flex: 1,
-                  child: Padding(
-                    padding: context.pxy(0.04, 0.01),
-                    child: Text(
-                      'Thông số kỹ thuật',
-                      style: TextStyle(
-                        fontSize: context.base * 0.044,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.black,
-                      ),
-                    ),
+                Padding(
+                  padding: context.pxy(0.04, 0.02),
+                  child: Text(
+                    'Lịch sử thiết bị',
+                    style: TextStyle(fontSize: context.base * 0.044, fontWeight: FontWeight.bold, color: Colors.black),
                   ),
                 ),
-                Expanded(
-                  flex: 6,
-                  child: ListView.builder(
-                    itemCount: 2,
-                    itemBuilder: (context, index) {
-                      return TimeWidget(
-                        date: (listDate[index] != null && listDate[index] != '')
-                            ? DateFormat('dd/MM/yyyy').format(listDate[index])
-                            : 'Không có thông tin',
-                      );
-                    },
-                  ),
-                ),
+                body,
               ],
             ),
           ),
@@ -64,123 +62,85 @@ class DetailDeviceTimeline extends StatelessWidget {
   }
 }
 
-class TimeWidget extends StatelessWidget {
-  const TimeWidget({
-    super.key,
-    required this.date,
-    this.staffName,
-  });
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({required this.summary});
 
-  final String date;
-  final String? staffName;
-
-  // Danh sách nhân viên thực tế từ CSDL
-  static const List<String> staffList = [
-    'Hoàng Văn Nam (user5)',
-    'Hoàng Hồng Linh (user6)',
-    'Trần Văn Khoa (user7)',
-    'Trần Thanh Linh (user8)',
-    'Bùi Thị Bình (user9)',
-    'Phạm Thị Khoa (user10)',
-    'Lê Đức Hải (user11)',
-    'Vũ Thanh Bình (user12)',
-    'Hoàng Quốc Cường (user13)',
-    'Lê Thị Nam (user14)',
-    'Đỗ Thị Nam (user15)',
-    'Vũ Hồng Nam (user16)',
-    'Hoàng Thanh Tuấn (user17)',
-    'Bùi Hồng Bình (user18)',
-    'Bùi Minh Bình (user19)',
-    'Phạm Thanh Bình (user20)',
-    'Nguyễn Đức Dũng (user21)',
-    'Vũ Thị An (user81)',
-    'Nguyễn Văn Hải (user82)',
-    'Đỗ Thanh Nam (user83)',
-    'Bùi Minh Hương (user84)',
-    'Đỗ Ngọc Khoa (user85)',
-    'Đỗ Đức Cường (user86)',
-    'Bùi Minh Khoa (user87)',
-    'Bùi Đức Tuấn (user88)',
-    'Bùi Quốc Nam (user89)',
-    'Trần Đức Cường (user90)',
-    'Lê Thanh Cường (user91)',
-    'Bùi Thị Khoa (user92)',
-    'Lê Ngọc Hải (user93)',
-    'Trần Văn Phương (user94)',
-    'Trần Minh Hải (user95)',
-    'Đỗ Đức Dũng (user96)',
-    'Hoàng Đức Bình (user97)',
-    'Hoàng Quốc Hải (user98)',
-    'Trần Thanh Bình (user99)',
-    'Đỗ Thanh Cường (user100)',
-  ];
+  final HistorySummary summary;
 
   @override
   Widget build(BuildContext context) {
-    // Tự động phân bổ nhân viên theo mốc ngày để mỗi dòng hiển thị cố định một nhân viên
-    final String currentStaff = staffName ?? staffList[date.hashCode.abs() % staffList.length];
-
-    return SizedBox(
-      height: context.base * 0.22,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [
-          Container(
-            alignment: Alignment.center,
-            height: context.base * 0.1,
-            child: Text(
-              date,
-              style: TextStyle(
-                fontSize: context.base * 0.038,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ),
-          Column(
+    final money = NumberFormat.decimalPattern('vi_VN');
+    Widget item(String label, String value) => Expanded(
+          child: Column(
             children: [
-              Expanded(
-                child: Container(
-                  width: context.base * 0.1,
-                  height: context.base * 0.1,
-                  decoration: BoxDecoration(
-                    color: AppColors.mainColor.withOpacity(0.3),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.settings_outlined,
-                    color: AppColors.mainColor,
-                  ),
-                ),
-              ),
-              Expanded(
-                child: VerticalDivider(
-                  color: AppColors.mainColor,
-                  width: 2.0,
-                ),
-              ),
+              Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              const SizedBox(height: 4),
+              Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black54, fontSize: 12)),
             ],
           ),
+        );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: Row(
+        children: [
+          item('Lần hỏng', '${summary.failureCount}'),
+          item('Lần sửa', '${summary.repairCount}'),
+          item('Lần bảo dưỡng', '${summary.maintenanceCount}'),
+          item('Tổng chi phí (đ)', money.format(summary.totalCost)),
+        ],
+      ),
+    );
+  }
+}
+
+class TimeWidget extends StatelessWidget {
+  const TimeWidget({super.key, required this.event});
+
+  final HistoryEvent event;
+
+  IconData get _icon {
+    switch (event.kind) {
+      case 'fault':
+        return Icons.report_problem_outlined;
+      case 'inspection':
+        return Icons.search;
+      case 'maintenance':
+        return Icons.build_circle_outlined;
+      default:
+        return Icons.settings_outlined;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final date = event.time != null ? DateFormat('dd/MM/yyyy').format(event.time!) : '';
+    final money = NumberFormat.decimalPattern('vi_VN');
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 80,
+            child: Text(date, style: const TextStyle(fontWeight: FontWeight.bold)),
+          ),
           Container(
-            alignment: Alignment.center,
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(color: AppColors.mainColor.withOpacity(0.2), shape: BoxShape.circle),
+            child: Icon(_icon, color: AppColors.mainColor, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Kiểm tra định kỳ',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: context.base * 0.038,
-                  ),
-                ),
-                Text(
-                  'Người thực hiện: $currentStaff',
-                  style: TextStyle(
-                    color: Colors.black54,
-                    fontSize: context.base * 0.030,
-                  ),
-                ),
+                Text(event.title, style: const TextStyle(fontWeight: FontWeight.bold)),
+                if (event.detail.isNotEmpty) Text(event.detail, style: const TextStyle(color: Colors.black87)),
+                if (event.person != null)
+                  Text('Người thực hiện: ${event.person}', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+                if (event.cost != null && event.cost! > 0)
+                  Text('Chi phí: ${money.format(event.cost)} đ', style: const TextStyle(color: Colors.black54, fontSize: 12)),
               ],
             ),
           ),

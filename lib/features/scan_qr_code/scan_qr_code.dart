@@ -1,48 +1,22 @@
-import 'package:dio/dio.dart';
-import 'package:medical_device_tracking/model/device.dart';
+import 'package:medical_device_tracking/features/workflow/workflow_api.dart';
 
+/// Đọc nội dung mã QR dán trên thiết bị.
+/// Mã mới có dạng "medical-equipment:<id>"; mã cũ là URL kết thúc bằng mã thiết bị.
 class ScanQrCode {
-  static final Dio _dio = Dio(
-    BaseOptions(
-      connectTimeout: const Duration(seconds: 12),
-      receiveTimeout: const Duration(seconds: 12),
-    ),
-  )..interceptors.add(
-    LogInterceptor(
-      requestUrl: true,
-      responseBody: true,
-      responseHeader: true,
-      responseUrl: true,
-      request: true,
-      requestBody: true,
-      requestHeader: true,
-      error: true,
-    ),
-  );
+  static int? parseEquipmentId(String raw) {
+    final match = RegExp(r'(\d+)\s*$').firstMatch(raw.trim());
+    if (match == null) return null;
+    return int.tryParse(match.group(1)!);
+  }
 
-  static Future<int?> getDetailDeviceFromQrCode({
-    required String url,
-  }) async {
-    try {
-      final uri = Uri.tryParse(url);
-      if (uri == null || !uri.hasAbsolutePath) {
-        throw Exception("QR không hợp lệ");
-      }
-
-      final response = await _dio.get(url);
-
-      if (response.statusCode == 200) {
-        final data = DeviceDetailModel.fromJson(response.data);
-        return data.id;
-      }
-
-      return null;
-    } on DioException catch (e) {
-      print("Dio error: ${e.message}");
-      return null;
-    } catch (e) {
-      print("Error: $e");
-      return null;
-    }
+  /// Trả về {id, department_id} của thiết bị; lỗi quyền hoặc không tìm thấy ném ApiException.
+  static Future<Map<String, int>> resolve(String raw) async {
+    final id = parseEquipmentId(raw);
+    if (id == null) throw ApiException('Mã QR không phải mã thiết bị của hệ thống');
+    final data = await WorkflowApi.getEquipment(id);
+    return {
+      'id': (data['id'] as num?)?.toInt() ?? id,
+      'department_id': (data['department_id'] as num?)?.toInt() ?? 0,
+    };
   }
 }

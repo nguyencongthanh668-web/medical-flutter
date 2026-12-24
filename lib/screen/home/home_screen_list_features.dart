@@ -4,6 +4,9 @@ import 'package:medical_device_tracking/extension/extension_on_buildcontext.dart
 import 'package:medical_device_tracking/screen/list_department/list_department_screen.dart';
 import 'package:medical_device_tracking/screen/list_device/list_device_screen.dart';
 import 'package:medical_device_tracking/screen/list_staff/list_staff_screen.dart';
+import 'package:medical_device_tracking/features/user_info_storage/user_info_storage.dart';
+import 'package:medical_device_tracking/screen/workflow/maintenance_alert_screen.dart';
+import 'package:medical_device_tracking/utils/user_role.dart';
 
 class HomeScreenListFeatures extends StatefulWidget {
   const HomeScreenListFeatures({super.key});
@@ -34,6 +37,13 @@ class _HomeScreenListFeaturesState extends State<HomeScreenListFeatures> {
     );
   }
 
+  void goToMaintenanceAlertScreen() {
+    Navigator.push(
+        context,
+        SlideFromRightRoute(nextPage: const MaintenanceAlertScreen())
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<IconData> featureIcons = [
@@ -58,8 +68,16 @@ class _HomeScreenListFeaturesState extends State<HomeScreenListFeatures> {
       goToAllStaffScreen,
     ];
 
+    // FR-04: Dashboard cảnh báo bảo dưỡng chỉ dành cho cán bộ Phòng Vật tư (U3).
+    if (UserInfoStorage.getRole() == UserRole.manager) {
+      featureIcons.insert(0, Icons.notification_important_outlined);
+      featureTitle.insert(0, 'Cảnh báo bảo dưỡng');
+      featurePadding.insert(0, context.pxy(0.04, 0.02));
+      featureOnTap.insert(0, goToMaintenanceAlertScreen);
+    }
+
     return SliverList.builder(
-      itemCount: 3,
+      itemCount: featureTitle.length,
       itemBuilder: (context, index) {
         return FeaturesCard(
           icon: featureIcons[index],

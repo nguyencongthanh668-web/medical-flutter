@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:medical_device_tracking/cubit/detail_device/detail_device_cubit.dart';
 import 'package:medical_device_tracking/cubit/detail_device/detail_device_state.dart';
+import 'package:medical_device_tracking/cubit/history/history_cubit.dart';
 import 'package:medical_device_tracking/cubit/report_device/report_device_cubit.dart';
 import 'package:medical_device_tracking/cubit/report_device/report_device_state.dart';
 import 'package:medical_device_tracking/provider/get_detail_department_provider.dart';
@@ -33,6 +34,7 @@ class _DetailDeviceScreenState extends State<DetailDeviceScreen> {
   void initState() {
     super.initState();
     context.read<DetailDeviceCubit>().getDetailDevice(id: widget.deviceId);
+    context.read<HistoryCubit>().load(widget.deviceId);
     context.read<GetDetailDepartmentProvider>().getDetailDepartment(id: widget.departmentId);
   }
   

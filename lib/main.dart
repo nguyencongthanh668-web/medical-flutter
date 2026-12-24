@@ -5,6 +5,7 @@ import 'package:medical_device_tracking/cubit/all_department/all_department_cubi
 import 'package:medical_device_tracking/cubit/all_device/all_device_cubit.dart';
 import 'package:medical_device_tracking/cubit/all_staff/all_staff_cubit.dart';
 import 'package:medical_device_tracking/cubit/detail_device/detail_device_cubit.dart';
+import 'package:medical_device_tracking/cubit/history/history_cubit.dart';
 import 'package:medical_device_tracking/cubit/login/login_cubit.dart';
 import 'package:medical_device_tracking/cubit/logout/logout_cubit.dart';
 import 'package:medical_device_tracking/cubit/notification/notification_cubit.dart';
@@ -57,6 +58,7 @@ class MedicalDeviceTrackingApp extends StatelessWidget {
             BlocProvider(create: (_) => LoginCubit()),
             BlocProvider(create: (_) => AllDeviceCubit()),
             BlocProvider(create: (_) => DetailDeviceCubit()),
+            BlocProvider(create: (_) => HistoryCubit()),
             BlocProvider(create: (_) => ReportDeviceCubit()),
             BlocProvider(create: (_) => AllDepartmentCubit()),
             BlocProvider(create: (_) => NotificationCubit()),
@@ -64,9 +66,13 @@ class MedicalDeviceTrackingApp extends StatelessWidget {
             BlocProvider(create: (_) => ProfileCubit()),
             BlocProvider(create: (_) => LogoutCubit(),)
           ],
-          child: const MaterialApp(
+          child: MaterialApp(
             debugShowCheckedModeBanner: false,
-            home: SplashScreen(),
+            theme: ThemeData(
+              scaffoldBackgroundColor: Colors.white,
+              dialogTheme: const DialogThemeData(backgroundColor: Colors.white),
+            ),
+            home: const SplashScreen(),
           ),
         ),
       ),

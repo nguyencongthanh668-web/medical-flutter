@@ -7,6 +7,8 @@ import 'package:medical_device_tracking/screen/profile/log_out_button.dart';
 import 'package:medical_device_tracking/screen/profile/profile_header.dart';
 import 'package:medical_device_tracking/screen/profile/profile_info_widget.dart';
 import 'package:medical_device_tracking/screen/profile/profile_screen_appbar.dart';
+import 'package:medical_device_tracking/features/user_info_storage/user_info_storage.dart';
+import 'package:medical_device_tracking/utils/user_role.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -38,7 +40,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: ProfileHeader(
                     id: state.userInfo!.id.toString(),
                     name: state.userInfo!.displayName,
-                    role: 'Nhân viên',
+                    role: UserRole.label(state.userInfo!.role.isNotEmpty ? state.userInfo!.role : UserInfoStorage.getRole()),
                     imageUrl: state.userInfo!.profilePhotoUrl,
                   ),
                 ),
@@ -60,11 +62,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             InfoRow(
                               label: "Chức vụ",
-                              value: "Nhân viên",
+                              value: UserRole.label(state.userInfo!.role.isNotEmpty ? state.userInfo!.role : UserInfoStorage.getRole()),
                             ),
                             InfoRow(
                               label: "Giới tính",
-                              value: state.userInfo!.gender.toString(),
+                              value: state.userInfo!.gender?.toString() ?? '—',
                               isLast: true,
                             ),
                           ],
